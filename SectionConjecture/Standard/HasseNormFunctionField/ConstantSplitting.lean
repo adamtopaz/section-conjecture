@@ -185,7 +185,8 @@ theorem exists_finite_constants (κ : IntermediateField k Λ) [Algebra.IsAlgebra
       sup_le_sup_right (constantCompositum_mono K le_sup_left) L (h₁ hy)⟩
     refine IntermediateField.adjoin_le_iff.mpr (fun y hy => ?_) hxT
     rcases hT hy with hyκ | hyL
-    · refine (le_sup_left : constantCompositum K _ Λ ≤ _) (constantCompositum_mono K le_sup_right ?_)
+    · refine (le_sup_left : constantCompositum K _ Λ ≤ _)
+        (constantCompositum_mono K le_sup_right ?_)
       exact algebraMap_mem_constantCompositum K k₂ Λ
         ⟨y, IntermediateField.subset_adjoin k T₀ ⟨hy, hyκ⟩⟩
     · exact (le_sup_right : L ≤ _) hyL
@@ -314,7 +315,8 @@ theorem exists_splitBy_constantCompositum (hK : IsFunctionField k K) (f : Factor
   rw [sup_bot_eq] at h₂
   have hbF : ∀ g, b g ∈ constantCompositum K (k₁ ⊔ k₂ : IntermediateField k Λ) Λ ⊔ L := fun g =>
     sup_le_sup_right (constantCompositum_mono K le_sup_left) L (h₁ ⟨g, rfl⟩)
-  refine ⟨k₁ ⊔ k₂, b, inferInstance, hb.descend L (constantCompositum_mono K (sup_le hk₁ hk₂)) ?_ hbF, hbF⟩
+  refine ⟨k₁ ⊔ k₂, b, inferInstance,
+    hb.descend L (constantCompositum_mono K (sup_le hk₁ hk₂)) ?_ hbF, hbF⟩
   rw [← hX, IntermediateField.adjoin_le_iff]
   exact fun x hx => constantCompositum_mono K le_sup_right (h₂ hx)
 

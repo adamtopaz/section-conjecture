@@ -24,6 +24,7 @@ open PowerSeries Finset
 def IsLogDeriv (f l : ℂ⟦X⟧) : Prop :=
   ∀ m : ℕ, (m : ℂ) * coeff m f = coeff m (l * f)
 
+/-- The logarithmic derivative as an identity of power series. -/
 theorem isLogDeriv_iff {f l : ℂ⟦X⟧} : IsLogDeriv f l ↔ X * derivative f = l * f := by
   rw [PowerSeries.ext_iff]
   refine forall_congr' fun m => ?_

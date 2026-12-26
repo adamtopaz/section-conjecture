@@ -143,9 +143,10 @@ theorem relativeDegree_dvd_ord_of_decompositionSubgroup (hK : IsFunctionField k 
   have := hfin.to_subtype
   have : FiniteDimensional K A := IntermediateField.finiteDimensional_adjoin
     fun x _ => Algebra.IsIntegral.isIntegral x
-  have : Algebra.IsSeparable K A := (IntermediateField.isSeparable_adjoin_iff_isSeparable K Λ).mpr (by
+  have : Algebra.IsSeparable K A := by
+    refine (IntermediateField.isSeparable_adjoin_iff_isSeparable K Λ).mpr ?_
     rintro _ ⟨G, rfl⟩
-    exact hβs G)
+    exact hβs G
   let N₀ := F ⊔ M ⊔ A
   let N := IntermediateField.normalClosure K N₀ Λ
   have hN₀ : N₀ ≤ N := IntermediateField.le_normalClosure N₀
@@ -183,8 +184,10 @@ theorem relativeDegree_dvd_ord_of_decompositionSubgroup (hK : IsFunctionField k 
     have h1 : algebraMap F N x ∈ w.comap (algebraMap N Λ) := ht ▸ trivial
     exact h1)
   let Q : TauCeti.Place k N := TauCeti.Place.ofValuationSubring hNf hc htop
-  have hQ : Q.integers = w.comap (algebraMap N Λ) := TauCeti.Place.integers_ofValuationSubring hNf hc htop
-  have hQP : Q.restrict k F = P := (TauCeti.Place.restrict_eq_iff_integers_le k F Q P).mpr fun x hx => by
+  have hQ : Q.integers = w.comap (algebraMap N Λ) :=
+    TauCeti.Place.integers_ofValuationSubring hNf hc htop
+  have hQP : Q.restrict k F = P := by
+    refine (TauCeti.Place.restrict_eq_iff_integers_le k F Q P).mpr fun x hx => ?_
     rw [hQ]
     rw [← hw] at hx
     exact hx

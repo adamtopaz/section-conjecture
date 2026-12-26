@@ -87,6 +87,7 @@ theorem residueField_smul_algebraMap (σ : P.integers.decompositionSubgroup K)
   change (σ : Gal(F/K)) (algebraMap (P.restrict k K).integers P.integers a : F) = _
   rw [Place.coe_algebraMap_integers, AlgEquiv.commutes]
 
+/-- The two actions on the residue field commute. -/
 instance : SMulCommClass (P.integers.decompositionSubgroup K) (P.restrict k K).ResidueField
     P.ResidueField where
   smul_comm σ a b := by

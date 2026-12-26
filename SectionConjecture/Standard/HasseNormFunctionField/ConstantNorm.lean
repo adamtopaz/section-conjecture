@@ -137,6 +137,7 @@ noncomputable def classNorm : Cl hF →+ Cl hK :=
       rw [Divisor.principalDivisor_eq, AddMonoidHom.comp_apply, divisorNorm_principal hK hF]
       exact (Divisor.divisorClass_eq_zero_iff hK).mpr ⟨_, rfl⟩
 
+/-- The norm of the class of a divisor. -/
 theorem classNorm_cl (D : Divisor k F) :
     classNorm hK hF (cl hF D) = cl hK (divisorNorm k K F D) :=
   WeilDivisor.OrderSystem.ClassGroup.lift_divisorClass ..
@@ -152,10 +153,12 @@ noncomputable def classDiff (σ : Gal(F/K)) : Cl hF →+ Cl hF :=
       exact (Divisor.divisorClass_eq_zero_iff hF).mpr ⟨_, rfl⟩
 
 omit [FiniteDimensional K F] [IsGalois K F] in
+/-- The value of `σ - 1` on the class of a divisor. -/
 theorem classDiff_cl (σ : Gal(F/K)) (D : Divisor k F) :
     classDiff hF σ (cl hF D) = cl hF (σ • D - D) :=
   WeilDivisor.OrderSystem.ClassGroup.lift_divisorClass ..
 
+/-- The norm of classes preserves the degree. -/
 theorem degreeClass_classNorm (c : Cl hF) :
     Divisor.degreeClass hK (classNorm hK hF c) = Divisor.degreeClass hF c := by
   obtain ⟨D, rfl⟩ := (Place.orderSystem hF).divisorClass_surjective c
@@ -163,11 +166,13 @@ theorem degreeClass_classNorm (c : Cl hF) :
     degree_divisorNorm]
 
 omit [IsGalois K F] in
+/-- The classes `σ c - c` have degree zero. -/
 theorem degreeClass_classDiff (σ : Gal(F/K)) (c : Cl hF) :
     Divisor.degreeClass hF (classDiff hF σ c) = 0 := by
   obtain ⟨D, rfl⟩ := (Place.orderSystem hF).divisorClass_surjective c
   rw [classDiff_cl, Divisor.degreeClass_divisorClass, Divisor.degree_sub, degree_smul, sub_self]
 
+/-- The classes `σ c - c` have norm zero. -/
 theorem classNorm_classDiff (σ : Gal(F/K)) (c : Cl hF) :
     classNorm hK hF (classDiff hF σ c) = 0 := by
   obtain ⟨D, rfl⟩ := (Place.orderSystem hF).divisorClass_surjective c

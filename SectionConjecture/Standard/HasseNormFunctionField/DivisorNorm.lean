@@ -28,8 +28,10 @@ variable (k K F) in
 /-- The norm of divisors: a place `P` of `F` goes to `f(P) [P ∩ K]`. -/
 noncomputable def divisorNorm : Divisor k F →+ Divisor k K :=
   Finsupp.liftAddHom fun P =>
-    (zmultiplesHom (Divisor k K)) (Place.relativeDegree k K P • WeilDivisor.ofPoint (P.restrict k K))
+    (zmultiplesHom (Divisor k K))
+      (Place.relativeDegree k K P • WeilDivisor.ofPoint (P.restrict k K))
 
+/-- The norm of a place is the place below it, multiplied by the residue degree. -/
 @[simp]
 theorem divisorNorm_ofPoint (P : Place k F) : divisorNorm k K F (WeilDivisor.ofPoint P) =
     Place.relativeDegree k K P • WeilDivisor.ofPoint (P.restrict k K) := by
@@ -62,6 +64,7 @@ theorem divisorNorm_smul (σ : Gal(F/K)) (D : Divisor k F) :
   rw [WeilDivisor.smul_ofPoint, divisorNorm_ofPoint, divisorNorm_ofPoint, Place.restrict_smul,
     Place.relativeDegree_smul]
 
+/-- The Galois action preserves the degree of divisors. -/
 theorem degree_smul (σ : Gal(F/K)) (D : Divisor k F) :
     Divisor.degree (σ • D) = Divisor.degree D := by
   rw [← degree_divisorNorm (K := K), divisorNorm_smul, degree_divisorNorm]

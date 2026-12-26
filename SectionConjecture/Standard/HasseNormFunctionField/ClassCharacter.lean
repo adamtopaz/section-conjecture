@@ -41,6 +41,7 @@ noncomputable def below (D : Divisor k K) : Finset (Place k K × ℕ) := by
   exact (D.support.sigma fun P => Icc 1 (D.coeff P).toNat).map
     (Equiv.sigmaEquivProd _ _).toEmbedding
 
+/-- Membership in the set of pairs below a divisor. -/
 theorem mem_below {D : Divisor k K} {x : Place k K × ℕ} :
     x ∈ below D ↔ 1 ≤ x.2 ∧ (x.2 : ℤ) ≤ D.coeff x.1 := by
   classical
@@ -48,6 +49,7 @@ theorem mem_below {D : Divisor k K} {x : Place k K × ℕ} :
   change (D.coeff x.1 ≠ 0 ∧ 1 ≤ x.2 ∧ x.2 ≤ (D.coeff x.1).toNat) ↔ _
   omega
 
+/-- The degree of an effective divisor is the sum of the degrees over the pairs below it. -/
 theorem sum_below {D : Divisor k K} (hD : 0 ≤ D) :
     ∑ x ∈ below D, (x.1.degree : ℂ) = (Divisor.degree D : ℂ) := by
   classical
@@ -84,6 +86,7 @@ noncomputable def toEffective (C : Divisor k K) (z : {z : Kˣ // (z : K) ∈ rie
   ⟨Divisor.principal hK z.1 + C, (mem_riemannRochSpace_units_iff hK).mp z.2, by
     rw [map_add, (Divisor.divisorClass_eq_zero_iff hK).mpr ⟨z.1, rfl⟩, zero_add]⟩
 
+/-- Every effective divisor in the class of `C` comes from a Riemann–Roch section. -/
 theorem toEffective_surjective (C : Divisor k K) : Function.Surjective (toEffective hK C) := by
   rintro ⟨D, hD, hcl⟩
   obtain ⟨z, hz⟩ := (Divisor.divisorClass_eq_zero_iff hK (D := D - C)).mp (by
@@ -124,6 +127,7 @@ noncomputable def eff (m : ℕ) : Finset (Divisor k K) :=
       fun D (hD : 0 ≤ D ∧ Divisor.degree D = m) =>
         ⟨WeilDivisor.isEffective_iff_zero_le.mpr hD.1, hD.2.le⟩)
 
+/-- The effective divisors of degree `m`. -/
 theorem mem_eff {m : ℕ} {D : Divisor k K} : D ∈ eff hK m ↔ 0 ≤ D ∧ Divisor.degree D = m := by
   rw [eff, Set.Finite.mem_toFinset]
   rfl
@@ -134,6 +138,7 @@ noncomputable def powers (m : ℕ) : Finset (Place k K × ℕ) := by
   exact ((Place.finite_setOf_degree_le hK m).toFinset ×ˢ range (m + 1)).filter
     fun x => 1 ≤ x.2 ∧ x.2 * x.1.degree = m
 
+/-- Membership in the set of prime powers of degree `m`. -/
 theorem mem_powers {m : ℕ} {x : Place k K × ℕ} :
     x ∈ powers hK m ↔ 1 ≤ x.2 ∧ x.2 * x.1.degree = m := by
   classical
@@ -153,6 +158,7 @@ noncomputable def series : PowerSeries ℂ :=
 noncomputable def primeSeries : PowerSeries ℂ :=
   .mk fun m => ∑ x ∈ powers hK m, (x.1.degree : ℂ) * χ (cl hK (WeilDivisor.ofPoint x.1)) ^ x.2
 
+/-- The constant coefficient of the class series is one. -/
 theorem coeff_zero_series : PowerSeries.coeff 0 (series hK χ) = 1 := by
   have h : eff hK 0 = {0} := by
     ext D
@@ -163,6 +169,7 @@ theorem coeff_zero_series : PowerSeries.coeff 0 (series hK χ) = 1 := by
   rw [series, PowerSeries.coeff_mk, h]
   simp
 
+/-- The prime series is the logarithmic derivative of the class series. -/
 theorem isLogDeriv : IsLogDeriv (series hK χ) (primeSeries hK χ) := fun m => by
   classical
   rw [PowerSeries.coeff_mul]

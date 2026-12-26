@@ -37,6 +37,7 @@ def cocycle (f : FactorSet K L) : cocycles₂ (Rep.ofMulDistribMulAction Gal(L/K
 /-- The class of a factor set in the second cohomology of the units. -/
 def cls (f : FactorSet K L) : H2 (Rep.ofMulDistribMulAction Gal(L/K) Lˣ) := H2π _ f.cocycle
 
+/-- Two factor sets have the same class if and only if they differ by a coboundary. -/
 theorem cls_eq_iff (f f' : FactorSet K L) : f.cls = f'.cls ↔
     ∃ b : Gal(L/K) → L, (∀ g, b g ≠ 0) ∧
       ∀ g h, b g * g (b h) * f'.val g h = f.val g h * b (g * h) := by
@@ -60,6 +61,7 @@ theorem cls_eq_iff (f f' : FactorSet K L) : f.cls = f'.cls ↔
     rw [mul_comm (Units.val (g • _))]
     exact h g h'
 
+/-- A factor set splits if and only if its class is zero. -/
 theorem cls_eq_zero_iff (f : FactorSet K L) : f.cls = 0 ↔ f.Splits := by
   rw [cls, H2π_eq_zero_iff]
   constructor
@@ -104,6 +106,7 @@ def inflate (f : FactorSet K L) : FactorSet K M where
         a.restrictNormal L * b.restrictNormal L := map_mul (AlgEquiv.restrictNormalHom L)
     rw [← map_mul, hm, hm, f.law, map_mul, AlgEquiv.restrictNormal_commutes]
 
+/-- Inflation of factor sets induces inflation of classes. -/
 theorem map_cls_inflate (f : FactorSet K L) :
     groupCohomology.map (AlgEquiv.restrictNormalHom L) (unitsInflationHom K L M) 2 f.cls =
       (f.inflate M).cls := by
@@ -119,6 +122,7 @@ def restrict (f : FactorSet K M) : FactorSet L M where
   law g h i := f.law (g.restrictScalars K) (h.restrictScalars K) (i.restrictScalars K)
 
 omit [Normal K L] in
+/-- Restriction of factor sets induces restriction of classes. -/
 theorem map_cls_restrict [Normal K M] (f : FactorSet K M) :
     groupCohomology.map ((AlgEquiv.restrictNormalHom M).comp (AlgEquiv.restrictScalarsHom K))
       (unitsBaseChangeHom K M L M) 2 f.cls = (f.restrict L).cls := by
@@ -246,11 +250,13 @@ end Descent
 
 namespace FactorSet
 
+/-- The values of a factor set at the identity on the left. -/
 theorem val_one_left (f : FactorSet K L) (h : Gal(L/K)) : f.val 1 h = f.val 1 1 := by
   have := f.law 1 1 h
   rw [one_mul, one_mul, AlgEquiv.one_apply] at this
   exact (mul_right_cancel₀ (f.ne 1 h) this).symm
 
+/-- The values of a factor set at the identity on the right. -/
 theorem val_one_right (f : FactorSet K L) (g : Gal(L/K)) : f.val g 1 = g (f.val 1 1) := by
   have := f.law g 1 1
   rw [mul_one, mul_one] at this
