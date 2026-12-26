@@ -101,7 +101,11 @@ theorem Routing.covers (j : Fin (count Γ m i)) :
   exact ⟨fun _ hx => h (Finset.mem_union_left _ hx),
     fun _ hx => h (Finset.mem_union_right _ hx)⟩
 
+abbrev day (l : ℕ) (j : Fin (count Γ m i)) : (s.group.v j).ι := τ l
 
+/-- Terminal units of every marking on the selected day. -/
+abbrev Terminal (Y K : Type) [Field K] (l : ℕ) :=
+  ∀ j : Fin (count Γ m i), Columns.Charts.Units.TerminalUnit (s.panel j).j (s.day l j) Y K
 
 end
 end SectionConjecture.LogBound.SeedEstimates.ArchSlice.MarkedArray.Installation

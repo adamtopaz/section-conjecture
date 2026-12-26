@@ -1,5 +1,5 @@
 import SectionConjecture.LogBound.PriceChange.ChartBudget
-import SectionConjecture.LogBound.PriceChange.ArrayPrice
+import SectionConjecture.LogBound.PriceChange.Routing
 
 /-!
 # Sharing coordinates of a physical bank

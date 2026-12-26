@@ -1,3 +1,4 @@
+import SectionConjecture.LogBound.PriceChange.PanelPayment
 import SectionConjecture.LogBound.PriceChange.ChartRoute
 import SectionConjecture.LogBound.PriceChange.ChartUnits
 
@@ -115,15 +116,13 @@ theorem chart_fits {B₀ : Envelope} {R₀ M₀ : ℝ} (hn : 0 < N')
   have pit := s.chart_pit d₁ allow
   filter_upwards [pit, s.bank_bounds hl ht] with l hp hb
   intro u last hent hu
-  refine ⟨hn, d₁.depth, hp last hent, ?_, ?_, ?_, ⟨s.dimension, hD, ?_⟩, ?_⟩
-  · rw [s.design_eq]
-    exact hl
-  · rw [s.design_eq]
-    exact hm
-  · exact fun a => (hb (labels s.group perm a).1).1
-  · exact fun a => (hb (labels s.group perm a).1).2
-  · exact fun a => s.chartBlocks_paid d₁ l u last hu _ (labels s.group perm a).2
-
+  rw [← s.design_eq] at hl hm
+  exact paid_physical (g := s.group) (p := fun j => (s.panel j).f)
+    (j := fun j => (s.panel j).j) (fun j => (s.panel j).charts) s.hs perm (s.day l)
+    d₁.φ d₁.S (s.chartPrice d₁ l last) d₁.slot d₁.wind d₁.shift
+    (fun a => s.chartBlocks d₁ l u (labels s.group perm a).1)
+    a.c.large hn d₁.depth (hp last hent) hl hm hD hb
+    (fun a => s.chartBlocks_paid d₁ l u last hu _ (labels s.group perm a).2)
 
 end
 end SectionConjecture.LogBound.SeedEstimates.ArchSlice.MarkedArray.Installation

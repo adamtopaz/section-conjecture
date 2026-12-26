@@ -1,4 +1,4 @@
-import SectionConjecture.LogBound.PriceChange.Routing
+import SectionConjecture.LogBound.PriceChange.PanelPayment
 
 /-!
 # Joint arithmetic prices on a marked cast
@@ -65,12 +65,6 @@ variable (d₁ : Routing v i Y K o)
 abbrev price (l : ℕ) (last : GrowthBudget K d₁.p) : GrowthBudget K d₁.p :=
   v.arrayBudget i d₁.φ d₁.ψ d₁.χ s.b.n (τ l) last
 
-abbrev day (l : ℕ) (j : Fin (count Γ m i)) : (s.group.v j).ι := τ l
-
-/-- Terminal units of every marking on the selected day. -/
-abbrev Terminal (Y K : Type) [Field K] (l : ℕ) :=
-  ∀ j : Fin (count Γ m i), Columns.Charts.Units.TerminalUnit (s.panel j).j (s.day l j) Y K
-
 variable (l : ℕ) (u : s.Terminal Y K l)
 
 set_option maxHeartbeats 400000 in
@@ -122,15 +116,13 @@ theorem fits {B₀ : Envelope} {R₀ M₀ : ℝ} (hn : 0 < N')
     d₁.x d₁.y d₁.hx d₁.hy d₁.depth d₁.hr d₁.hr' allow
   filter_upwards [pit, s.bank_bounds hl ht] with l hp hb
   intro u last hent hu
-  refine ⟨hn, d₁.depth, hp last hent, ?_, ?_, ?_, ⟨s.dimension, hD, ?_⟩, ?_⟩
-  · rw [s.design_eq]
-    exact hl
-  · rw [s.design_eq]
-    exact hm
-  · exact fun a => (hb (labels s.group perm a).1).1
-  · exact fun a => (hb (labels s.group perm a).1).2
-  · exact fun a => s.blocks_paid d₁ l u last hu _ (labels s.group perm a).2
-
+  rw [← s.design_eq] at hl hm
+  exact paid_physical (g := s.group) (p := fun j => (s.panel j).f)
+    (j := fun j => (s.panel j).j) (fun j => (s.panel j).charts) s.hs perm (s.day l)
+    d₁.φ d₁.S (s.price d₁ l last) d₁.slot d₁.wind d₁.shift
+    (fun a => s.blocks d₁ l u (labels s.group perm a).1)
+    a.c.large hn d₁.depth (hp last hent) hl hm hD hb
+    (fun a => s.blocks_paid d₁ l u last hu _ (labels s.group perm a).2)
 
 end
 end SectionConjecture.LogBound.SeedEstimates.ArchSlice.MarkedArray.Installation
