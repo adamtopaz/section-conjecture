@@ -71,7 +71,7 @@ variable {k E T : Type} [Field k] [CharZero k] [CommRing E] [CommRing T] {g : �
   {p : E[X] →+* T} {q : T →+* E} (D : MovingChart A p q)
 
 /-- Along the moving disc only the first chart coordinate varies. -/
-private theorem along_sigma {a : ℂ → D.R →+* ℂ} {x : A.R →+* ℂ} {s : ℂ}
+theorem along_sigma {a : ℂ → D.R →+* ℂ} {x : A.R →+* ℂ} {s : ℂ}
     (ha : ∀ y, a s (D.ψ y) = eval₂ x s y)
     (h₀ : ∀ y, a 0 (D.ψ y) = eval₂ x 0 y) (i : Fin (g + 1)) :
     a s (D.u i) = a 0 (D.u i) + if i = 0 then s else 0 := by
