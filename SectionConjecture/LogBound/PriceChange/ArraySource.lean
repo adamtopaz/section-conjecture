@@ -79,11 +79,11 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     (hm : ∀ j, (v.pairAt i j).moving.prep.meal.menu = m₀)
     (hm' : ∀ j, (v.pairAt i j).scalar.prep.meal.menu = m₁)
     (pick : R) (href : ∀ j, Displays (A j).ref ((u pick).map (k * ·)))
-    {L : ℕ} (orders : SharedOrders k L)
+    {L : ℕ} (orders : SharedOrders k L) (extra : ℕ)
 
 local notation "hk₀" => zero_lt_one.trans (one_lt_two.trans_le a.c.large)
 local notation "panels" => arrayPanels v ha inner i cal hb φ D order A
-  (scaled_pair_fits p.fit hk₀) p.q p.hc p.K p.hz d₀ hs z hξ hm hm' pick href orders
+  (scaled_pair_fits p.fit hk₀) p.q p.hc p.K p.hz d₀ hs z hξ hm hm' pick href orders extra
   (fun j => And.left (jobs j b.n)) (fun j => And.right (jobs j b.n)) (p.rate k hk₀) p.gates
 
 open WindowErrors Volume OperandTests
@@ -96,8 +96,7 @@ are the ones fixed at scale one, with the strike at the chosen scale.
 The counts and indices are those before repeating over copies. -/
 def arraySource {N' : ℕ} (perm : Fin N' ≃ Fin N) (hn : 0 < N') :
     letI : NeZero (group₀).P := inferInstanceAs (NeZero (a.priceBoard cal r).board.P)
-    letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-    let H := safeMode a.c.pod (Calendar.width orders r)
+    let H := transportModes a.c orders r extra
     ∀ g : ∀ j, H.post ◇ ((group₀).v j).Y.post ⇝ H.post ◇ ((group₀).v j).Y.post,
       let endpoint := fun j => displacement (A j) H (g j)
       let op := Panel.prices (g := group₀) (D := fun j => X ((entries) j).1)

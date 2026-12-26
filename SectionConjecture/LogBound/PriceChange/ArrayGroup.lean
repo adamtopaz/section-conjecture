@@ -1,4 +1,4 @@
-import SectionConjecture.LogBound.PriceChange.CompilePanel
+import SectionConjecture.LogBound.PriceChange.TransportModes
 import SectionConjecture.LogBound.PriceChange.MarkedPanels
 import SectionConjecture.LogBound.BoundaryCosts.MovingPlant
 import SectionConjecture.LogBound.BoundaryCosts.PaidMarkings
@@ -99,15 +99,14 @@ def arrayPanels (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
     (hm : ∀ j, (v.pairAt i j).moving.prep.meal.menu = m₀)
     (hm' : ∀ j, (v.pairAt i j).scalar.prep.meal.menu = m₁)
     (pick : R) (href : ∀ j, Displays (A j).ref (u pick))
-    {L : ℕ} (orders : SharedOrders k L)
+    {L : ℕ} (orders : SharedOrders k L) (extra : ℕ)
     {E E' : ℕ} (hE : ∀ j, (job (v.pairAt i j).moving.ℓ (v.pairAt i j).move.gates
       (v.pairAt i j).moving.prep (v.pairAt i j).moving.q J (v.pairAt i j).moving.t b.n).Form k b.n E)
     (hE' : ∀ j, (job (v.pairAt i j).scalar.ℓ (v.pairAt i j).scalar.gates
       (v.pairAt i j).scalar.prep (v.pairAt i j).scalar.q J (v.pairAt i j).scalar.t b.n).Form k b.n E')
     (hC : rateConstant k t (E + E') = C) (hK : gateAllowance m₀ + gateAllowance m₁ ≤ K) :
     letI : NeZero (group₀).P := inferInstanceAs (NeZero (a.priceBoard cal r).board.P)
-    letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-    let H := safeMode a.c.pod (Calendar.width orders r)
+    let H := transportModes a.c orders r extra
     ∀ g : ∀ j, H.post ◇ ((group₀).v j).Y.post ⇝ H.post ◇ ((group₀).v j).Y.post,
       ∀ j, PriceChange.Panel ((group₀).v j) z fit (.leaf pick) q hc K hz r hs ξ (X ((entries) j).1)
         (displacement (A j) H (g j)) := by
@@ -116,9 +115,10 @@ def arrayPanels (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
     (tendsto_id.mono_left a.c.free) (.of_forall (congrFun a.c.tick))
   have hr := mode_hasRate ht (.of_forall (congrFun (a.c.tick.trans (a.c.step.symm.trans d₀.step))))
   have hw := hr.warm (Calendar.dyadic orders r id)
+  have hM := modes_ok a.c _ (mode_ok a.c ht) hw hr extra
   intro H g j
   exact compilePanel (v.pairAt i j) ha inner cal hb (φ j) z (D j) (hm j) (hm' j)
-    fit q hc K hz d₀ hs hξ (A j) pick (href j) H (mode_ok a.c ht) hw hr (g j)
+    fit q hc K hz d₀ hs hξ (A j) pick (href j) H hM.1 hM.2.1 hM.2.2 (g j)
     (hE j) (hE' j) hC hK
 
 

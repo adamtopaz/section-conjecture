@@ -82,7 +82,7 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     (hm : ∀ j, (v.pairAt i j).moving.prep.meal.menu = m₀)
     (hm' : ∀ j, (v.pairAt i j).scalar.prep.meal.menu = m₁)
     (pick : R) (href : ∀ j, Displays (A j).ref (u pick))
-    {L : ℕ} (orders : SharedOrders k L)
+    {L : ℕ} (orders : SharedOrders k L) (extra : ℕ)
     {E E' : ℕ} (hE : ∀ j, (job (v.pairAt i j).moving.ℓ (v.pairAt i j).move.gates
       (v.pairAt i j).moving.prep (v.pairAt i j).moving.q J (v.pairAt i j).moving.t b.n).Form k b.n E)
     (hE' : ∀ j, (job (v.pairAt i j).scalar.ℓ (v.pairAt i j).scalar.gates
@@ -90,7 +90,7 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     (hC : rateConstant k t (E + E') = C) (hK : gateAllowance m₀ + gateAllowance m₁ ≤ K)
 
 local notation "panels" => arrayPanels v ha inner i cal hb φ D order A fit q hc K hz d₀ hs
-  z hξ hm hm' pick href orders hE hE' hC hK
+  z hξ hm hm' pick href orders extra hE hE' hC hK
 
 open LeafGates
 
@@ -100,8 +100,7 @@ event of retained pages. They use precisely the modes, leaves and
 angles of the issued panels. -/
 theorem array_readings (fixed : ∀ j x y, (φ j).u.shift x (φ j).j = (φ j).u.shift y (φ j).j) :
     letI : NeZero (group₀).P := inferInstanceAs (NeZero (a.priceBoard cal r).board.P)
-    letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-    let H := safeMode a.c.pod (Calendar.width orders r)
+    let H := transportModes a.c orders r extra
     ∀ g : ∀ j, H.post ◇ ((group₀).v j).Y.post ⇝ H.post ◇ ((group₀).v j).Y.post,
       ∀ᶠ l in U, ∀ j,
         let day := τ l

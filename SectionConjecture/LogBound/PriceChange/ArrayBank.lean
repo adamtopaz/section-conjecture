@@ -82,7 +82,7 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     (hm : ∀ j, (v.pairAt i j).moving.prep.meal.menu = m₀)
     (hm' : ∀ j, (v.pairAt i j).scalar.prep.meal.menu = m₁)
     (pick : R) (href : ∀ j, Displays (A j).ref (u pick))
-    {L : ℕ} (orders : SharedOrders k L)
+    {L : ℕ} (orders : SharedOrders k L) (extra : ℕ)
     {E E' : ℕ} (hE : ∀ j, (job (v.pairAt i j).moving.ℓ (v.pairAt i j).move.gates
       (v.pairAt i j).moving.prep (v.pairAt i j).moving.q J (v.pairAt i j).moving.t b.n).Form k b.n E)
     (hE' : ∀ j, (job (v.pairAt i j).scalar.ℓ (v.pairAt i j).scalar.gates
@@ -90,7 +90,7 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     (hC : rateConstant k t (E + E') = C) (hK : gateAllowance m₀ + gateAllowance m₁ ≤ K)
 
 local notation "panels" => arrayPanels v ha inner i cal hb φ D order A fit q hc K hz d₀ hs
-  z hξ hm hm' pick href orders hE hE' hC hK
+  z hξ hm hm' pick href orders extra hE hE' hC hK
 
 open CostedLists PriceRows MarkedCatalogue
 
@@ -102,8 +102,7 @@ theorem array_bank_bounds {B₀ : Envelope}
     (hl : ((pairDesign fit (.leaf pick) q hc K hz).pair.letters : ℝ) + 2 ≤ B₀.F)
     (ht : t ≤ k * B₀.F) :
     letI : NeZero (group₀).P := inferInstanceAs (NeZero (a.priceBoard cal r).board.P)
-    letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-    let H := safeMode a.c.pod (Calendar.width orders r)
+    let H := transportModes a.c orders r extra
     ∀ g : ∀ j, H.post ◇ ((group₀).v j).Y.post ⇝ H.post ◇ ((group₀).v j).Y.post,
       ∀ᶠ l in U, ∀ j,
         let day : ((group₀).v j).ι := τ l
@@ -115,6 +114,8 @@ theorem array_bank_bounds {B₀ : Envelope}
   have tune := Calendar.tuned (w := a.c.pod.W.thermalScale) orders a.c.large one_pos r id
     (tendsto_id.mono_left a.c.free) (.of_forall (congrFun a.c.tick))
   have rate := mode_hasRate tune (.of_forall (congrFun (a.c.tick.trans (a.c.step.symm.trans d₀.step))))
+  have hw := rate.warm (Calendar.dyadic orders r id)
+  have hM := modes_ok a.c _ (mode_ok a.c tune) hw rate extra
   intro H g
   let : NeZero (group₀).P := inferInstanceAs (NeZero (a.priceBoard cal r).board.P)
   rw [Filter.eventually_all]
@@ -122,7 +123,7 @@ theorem array_bank_bounds {B₀ : Envelope}
   let P := (panels) g j
   exact seed_bank_bounds (a := a) (v := (v.pairAt i j).seed ha inner)
     (f := P.f) (j := P.j) ((v.pairAt i j).sampling ha inner) cal hb (φ j) (D j)
-    P.charts hs d₀ hl ht rate (η' := (v.pairAt i j).η') rfl (hE j) (hE' j)
+    P.charts hs d₀ hl ht hM.2.2 (η' := (v.pairAt i j).η') rfl (hE j) (hE' j)
 
 
 

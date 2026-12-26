@@ -91,9 +91,10 @@ structure Installation (v : MarkedArray a ι w η J α e G M entry)
   href : ∀ j, Displays (A j).ref ((u pick).map (k * ·))
   L : ℕ
   orders : SharedOrders k L
+  /-- Additional fresh mode registers after the first independent step. -/
+  extra : ℕ
   gate :
-    letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-    let H := safeMode a.c.pod (Calendar.width orders r)
+    let H := transportModes a.c orders r extra
     ∀ j, H.post ◇ ((v.arrayGroup ha inner i cal hb φ D order).v j).Y.post ⇝
       H.post ◇ ((v.arrayGroup ha inner i cal hb φ D order).v j).Y.post
 
@@ -105,10 +106,7 @@ abbrev group := v.arrayGroup s.ha s.inner i s.cal s.hb s.φ s.D s.order
 
 instance nonzero : NeZero s.group.P := inferInstanceAs (NeZero (a.priceBoard s.cal r).board.P)
 
-local instance width (t : ℕ) : NeZero (Calendar.width s.orders r t) :=
-  ⟨(Calendar.positive s.orders).ne'⟩
-
-abbrev H := safeMode a.c.pod (Calendar.width s.orders r)
+abbrev H := transportModes a.c s.orders r s.extra
 
 abbrev endpoint (j : Fin (count Γ m i)) := displacement (s.A j) s.H (s.gate j)
 
@@ -123,7 +121,7 @@ def panel (j : Fin (count Γ m i)) :
       (s.endpoint j) :=
   v.arrayPanels s.ha s.inner i s.cal s.hb s.φ s.D s.order s.A
     (scaled_pair_fits s.p.fit s.positive) s.p.q s.p.hc s.p.K s.p.hz s.d₀ s.hs s.z s.hξ
-    s.hm s.hm' s.pick s.href s.orders (fun j => (s.jobs j s.b.n).1)
+    s.hm s.hm' s.pick s.href s.orders s.extra (fun j => (s.jobs j s.b.n).1)
     (fun j => (s.jobs j s.b.n).2) (s.p.rate k s.positive) s.p.gates s.gate j
 
 variable {N' : ℕ} (perm : Fin N' ≃ Fin N) (hn : 0 < N')
@@ -143,7 +141,7 @@ def source (he : Flags.rms s.endpoint ≤ 7 * ξ / 128 * PeriodBounds.signal k r
         let B := s.p.design s.pick
         ⟨B.α, B.pair.term (PeriodBounds.signal k r) false, B.pair.term (PeriodBounds.signal k r) true⟩} :=
   v.arraySource s.ha s.inner i s.cal s.hb s.φ s.D s.order s.A s.p s.jobs s.d₀ s.hs s.z s.hξ
-    s.hm s.hm' s.pick s.href s.orders perm hn s.gate he
+    s.hm s.hm' s.pick s.href s.orders s.extra perm hn s.gate he
 
 
 open CostedLists PriceRows MarkedCatalogue
@@ -171,7 +169,7 @@ theorem bank_bounds {B₀ : Envelope}
       P.j.SizedAt day (τ l) r s.dimension := by
   have h := v.array_bank_bounds s.ha s.inner i s.cal s.hb s.φ s.D s.order s.A
     (scaled_pair_fits s.p.fit s.positive) s.p.q s.p.hc s.p.K s.p.hz s.d₀ s.hs s.z s.hξ
-    s.hm s.hm' s.pick s.href s.orders (fun j => (s.jobs j s.b.n).1)
+    s.hm s.hm' s.pick s.href s.orders s.extra (fun j => (s.jobs j s.b.n).1)
     (fun j => (s.jobs j s.b.n).2) (s.p.rate k s.positive) s.p.gates
     (B₀ := B₀) (by rw [s.p.scaled s.positive s.pick]; exact hl) (mul_le_mul_of_nonneg_left ht s.positive.le)
     s.gate

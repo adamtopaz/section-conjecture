@@ -73,10 +73,9 @@ variable {X : Γ → ℝ} {ξ : ℝ}
     {R₀ : Roof qbar Set.univ} (d₀ : ThermalSamples.Companion R₀ a)
     (hs : 0 < PeriodBounds.signal k r)
     (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
-    {L : ℕ} (orders : SharedOrders k L)
+    {L : ℕ} (orders : SharedOrders k L) (extra : ℕ)
     (gate :
-      letI : ∀ t, NeZero (Calendar.width orders r t) := fun _ => ⟨(Calendar.positive orders).ne'⟩
-      let H := safeMode a.c.pod (Calendar.width orders r)
+      let H := transportModes a.c orders r extra
       ∀ j, H.post ◇ ((v.arrayGroup ha inner i cal hb φ D order).v j).Y.post ⇝
         H.post ◇ ((v.arrayGroup ha inner i cal hb φ D order).v j).Y.post)
 
@@ -128,9 +127,10 @@ def ofLink {R : Type} {u : R → List ℝ}
     exact v.arrayLinkReference ha inner i cal hb φ D order A hl hr link ray href j ()
   L := L
   orders := orders
+  extra := extra
   gate := gate
 
-local notation "install₀" => ofLink v ha inner i cal hb φ D order A jobs d₀ hs z hξ orders
+local notation "install₀" => ofLink v ha inner i cal hb φ D order A jobs d₀ hs z hξ orders extra
   gate input hm hm' hl hr link ray href
 
 variable {other : PairPlan.Input}
