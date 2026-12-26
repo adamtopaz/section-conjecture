@@ -23,6 +23,36 @@ open Set Filter Metric Topology MeasureTheory
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {x : X}
     {ι : Type} [Fintype ι] {f : (ι → ℂ) × ℂ × ℂ → ℂ}
 
+/-- The central value of the smoothing unit in the equation
+`F₀ + w F₁ + w² G = d (u v - w h)`, evaluated along the moving origin. -/
+theorem smoothing_first_jet {x : ℂ → ℂ × ℂ} {F₀ : ℂ × ℂ → ℂ} {f g d h : ℂ → ℂ}
+    (hx : DifferentiableAt ℂ x 0) (hF : DifferentiableAt ℂ F₀ (x 0))
+    (crit : fderiv ℂ F₀ (x 0) = 0)
+    (hf : ContinuousAt f 0) (hg : ContinuousAt g 0)
+    (hd : ContinuousAt d 0) (hh : ContinuousAt h 0) (hn : d 0 ≠ 0)
+    (he : ∀ᶠ w in 𝓝 (0 : ℂ),
+      F₀ (x w) + w * f w + w ^ 2 * g w = d w * (0 - w * h w)) :
+    h 0 = -f 0 / d 0 := by
+  have h₀ : HasDerivAt (F₀ ∘ x) 0 0 := by
+    simpa [crit] using
+      hF.hasFDerivAt.comp_hasDerivAt 0 hx.hasDerivAt
+  let k := fun w : ℂ => -(d w * h w) - f w - w * g w
+  have ck : ContinuousAt k 0 :=
+    (((hd.mul hh).neg).sub hf).sub (continuousAt_id.mul hg)
+  have hk : HasDerivAt (fun w => w * k w) (k 0) 0 := by
+    apply hasDerivAt_iff_tendsto_slope.mpr
+    refine (ck.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    rw [slope_def_field, zero_mul, sub_zero, sub_zero, mul_div_cancel_left₀ _ hw]
+  have e : k 0 = 0 := hk.unique (h₀.congr_of_eventuallyEq (by
+    filter_upwards [he] with w hw
+    unfold k
+    simp only [Function.comp_apply]
+    linear_combination -hw))
+  simp only [k, zero_mul, sub_zero] at e
+  apply (eq_div_iff hn).mpr
+  linear_combination -e
+
 /-- Continue a chosen logarithm, retaining the prescribed value at the face. -/
 theorem log_unit {h : X → ℂ} (hh : AnalyticAt ℂ h x) {c : ℂ} (hc : Complex.exp c = h x) :
     ∃ l : X → ℂ, AnalyticAt ℂ l x ∧ l x = c ∧ ∀ᶠ y in 𝓝 x, Complex.exp (l y) = h y := by

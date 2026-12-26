@@ -96,6 +96,22 @@ theorem sum_primitive {k : ℕ} (v : Fin (k + 1) → ℂ) (a : Fin k → ℂ)
   have h := (Fin.sum_univ_succ v).symm.trans (Fin.sum_univ_castSucc v)
   linear_combination h
 
+/-- Exact forms contribute zero on component cycles. -/
+theorem closed_primitive {k : ℕ} (v : Fin (k + 1) → ℂ) (a : Fin k → ℂ)
+    (ha : ∀ i, a i = v i.succ - v i.castSucc) (hv : v (Fin.last k) = v 0) :
+    ∑ i, a i = 0 := by
+  rw [sum_primitive v a ha, hv, sub_self]
+
+/-- For a self-node with incidence x⁺ − x⁻, follow C from the plus branch
+to the minus branch and then cross back. On an exact column the endpoint
+terms leave the incidence entry minus the difference of branch values. -/
+theorem self_node_entry {k : ℕ} (v : Fin (k + 1) → ℂ) (a : Fin k → ℂ)
+    (ha : ∀ i, a i = v i.succ - v i.castSucc)
+    {p plus minus : ℂ} (hp : p = (minus - v (Fin.last k)) + (v 0 - plus)) (y : ℂ) :
+    (∑ i, a i) + p + y = y + minus - plus := by
+  rw [sum_primitive v a ha, hp]
+  ring
+
 /-- In a graph cycle cross from C to J at P, follow J to Q, and return
 to C at Q. The two crossing terms are evaluated by `finitePart_endpoints`
 in the C-to-J orientation. The last two terms are the incidence cochain.

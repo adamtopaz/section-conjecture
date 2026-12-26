@@ -37,6 +37,28 @@ theorem neg {F U B} (h : Expansion x w F U B) : Expansion x w (-F) (-U) (-B) := 
   refine ⟨c.neg, ?_⟩
   simp only [Pi.neg_apply, intervalIntegral.integral_neg, e, mul_neg, neg_add]
 
+/-- Traversing the piece backwards reverses both its finite part and its slope. -/
+theorem reverse {F U B} (h : Expansion x w F U B) :
+    Expansion x w (fun y τ t => -F y τ (1 - t)) (-U) (-B) := by
+  refine ⟨h.regular.neg, h.slope.neg, ?_⟩
+  filter_upwards [h.formula] with y hy
+  intro τ hτ
+  obtain ⟨hc, he⟩ := hy τ hτ
+  have hm : MapsTo (fun t => 1 - t) (Icc (0 : ℝ) 1) (Icc 0 1) :=
+    fun _ ht => ⟨sub_nonneg.mpr ht.2, sub_le_self _ ht.1⟩
+  refine ⟨(hc.comp (continuousOn_const.sub continuousOn_id) hm).neg, ?_⟩
+  rw [intervalIntegral.integral_neg, intervalIntegral.integral_comp_sub_left,
+    sub_self, sub_zero, he, neg_add, Pi.neg_apply, Pi.neg_apply, mul_neg]
+
+/-- To verify the density identity on a return leg, use the original chart
+at the reflected parameter with the opposite speed. -/
+theorem reverse_agree {ρ : ℝ → ℝ} {t v : ℝ} {F : ℝ → ℂ} {R : ℂ}
+    (hρ : HasDerivAt ρ v t)
+    (h : HasDerivAt (fun u => 1 - ρ u) (-v) t → (-v) • F (1 - ρ t) = R) :
+    v • (-F (1 - ρ t)) = R := by
+  rw [smul_neg, ← neg_smul]
+  exact h (hρ.const_sub 1)
+
 /-- A regular disc arc contributes only the difference of its endpoint primitives. -/
 theorem arc [FiniteDimensional ℂ X] {D : Set X} (ho : IsOpen D) (hx : x ∈ D)
     {c : ℂ} {r : ℝ} {f : X × ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (D ×ˢ ball c r))
