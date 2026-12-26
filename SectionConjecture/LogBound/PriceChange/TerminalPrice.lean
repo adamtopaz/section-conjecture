@@ -1,4 +1,4 @@
-import SectionConjecture.LogBound.PriceChange.ArrayEval
+import SectionConjecture.LogBound.PriceChange.ChartEval
 import SectionConjecture.LogBound.PriceChange.RampBudget
 
 /-!
@@ -62,7 +62,7 @@ open CostedLists PriceRows MarkedCatalogue Puiseux FullRows OperandSheets Groups
 variable (s : Installation v i r n N X β ξ)
     {Y K : Type} [Fintype Y] [Field K] [NumberField K] {o : ℕ}
 
-variable (b : Routing v i Y K o) {N' : ℕ} (perm : Fin N' ≃ Fin N)
+variable (b : ChartRoute v i Y K o) {N' : ℕ} (perm : Fin N' ≃ Fin N)
 
 open ArchOutput
 
@@ -74,14 +74,14 @@ theorem paid_readings {E : Envelope} {R₀ M₀ δ : ℝ} (hn : 0 < N')
     (hD : 8 * s.dimension + 2 ≤ E.F)
     (allow : 10 * gateAllowance s.m₀ + 5 * gateAllowance s.m₁ + R₀ ≤ E.F)
     (fixed : ∀ j x y, (s.φ j).u.shift x (s.φ j).j = (s.φ j).u.shift y (s.φ j).j) :
-    ∀ᶠ l in U, s.ReadsAt b l ∧
+    ∀ᶠ l in U, s.ChartReadsAt b l ∧
       ∀ (u : s.Terminal Y K l) (last : GrowthBudget K b.p),
         VolumeComparison.tick (τ l) * (5 * last.pit b.S) ≤ PeriodBounds.signal k r * R₀ →
         (∀ j, last.Carries (u j)) →
-        (s.banks b l u perm last).Fits a.c.large (τ l) r
+        (s.chartBanks b l u perm last).Fits a.c.large (τ l) r
           (M₀ + δ / (units a.c.large (τ l) r).R) E := by
   rw [s.design_eq] at hl hm
-  exact (s.blocks_eval b fixed).and (s.fits b perm hn hl ht hm hD allow)
+  exact (s.chartBlocks_eval b fixed).and (s.chart_fits b perm hn hl ht hm hD allow)
 
 set_option maxHeartbeats 400000 in
 /-- The supremum of the terminal budgets only charges the two
@@ -93,12 +93,12 @@ theorem ramp_readings [DecidableEq Y] {E : Envelope} {M₀ δ : ℝ} (hn : 0 < N
     (x y : Y) (allow : 10 * gateAllowance s.m₀ + 5 * gateAllowance s.m₁ +
       60 * (b.S x + b.S y) / k ^ 9 ≤ E.F)
     (fixed : ∀ j x y, (s.φ j).u.shift x (s.φ j).j = (s.φ j).u.shift y (s.φ j).j) :
-    ∀ᶠ l in U, s.ReadsAt b l ∧
+    ∀ᶠ l in U, s.ChartReadsAt b l ∧
       ∀ (u : s.Terminal Y K l) (w₀ : Fin (count Γ m i) → GrowthBudget K b.p),
         (∀ j, (w₀ j).Carries (u j)) →
         (∀ j, (w₀ j).m ≤ TerminalBudget.axes b.p x y
           (1 + 3 * Calendar.width s.orders r (τ l))) →
-        (s.banks b l u perm (Finset.univ.sup w₀)).Fits a.c.large (τ l) r
+        (s.chartBanks b l u perm (Finset.univ.sup w₀)).Fits a.c.large (τ l) r
           (M₀ + δ / (units a.c.large (τ l) r).R) E := by
   have hf := s.paid_readings b perm (M₀ := M₀) (δ := δ) hn hl ht hm hD allow fixed
   have hstart : ∀ᶠ l in U, s.orders.start ≤ τ l := by
