@@ -85,7 +85,7 @@ local notation "group₀" => arrayGroup v ha inner i cal hb φ D order
 variable {X : Γ → ℝ} {ξ : ℝ}
     (A : ∀ j, Installed ((v.arrayGroup ha inner i cal hb φ D order).v j)
       r ξ (X (Plant.Readings.entry Γ m i j).1))
-    {m₀ m₁ : Menu} {u : Unit → List ℝ} {t C ζ : ℝ}
+    {m₀ m₁ : Menu} {R : Type} {u : R → List ℝ} {t C ζ : ℝ}
     (fit : Fits (Sum.elim (pairSites k m₀ m₁) u) t)
     (q : ℕ) (hc : 0 < C) (K : ℝ) (hz : 0 < ζ)
     {R₀ : Roof qbar Set.univ} (d₀ : ThermalSamples.Companion R₀ a)
@@ -98,7 +98,7 @@ its own gate on the shared Taylor modes. -/
 def arrayPanels (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
     (hm : ∀ j, (v.pairAt i j).moving.prep.meal.menu = m₀)
     (hm' : ∀ j, (v.pairAt i j).scalar.prep.meal.menu = m₁)
-    (href : ∀ j l, Displays (A j).ref (u l))
+    (pick : R) (href : ∀ j, Displays (A j).ref (u pick))
     {L : ℕ} (orders : SharedOrders k L)
     {E E' : ℕ} (hE : ∀ j, (job (v.pairAt i j).moving.ℓ (v.pairAt i j).move.gates
       (v.pairAt i j).moving.prep (v.pairAt i j).moving.q J (v.pairAt i j).moving.t b.n).Form k b.n E)
@@ -109,7 +109,7 @@ def arrayPanels (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
     letI : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
     let H := safeMode a.c.pod (Calendar.width orders r)
     ∀ g : ∀ j, H.post ◇ ((group₀).v j).Y.post ⇝ H.post ◇ ((group₀).v j).Y.post,
-      ∀ j, PriceChange.Panel ((group₀).v j) z fit (.leaf ()) q hc K hz r hs ξ (X ((entries) j).1)
+      ∀ j, PriceChange.Panel ((group₀).v j) z fit (.leaf pick) q hc K hz r hs ξ (X ((entries) j).1)
         (displacement (A j) H (g j)) := by
   let : ∀ i, NeZero (Calendar.width orders r i) := fun _ => ⟨(Calendar.positive orders).ne'⟩
   have ht := Calendar.tuned (w := a.c.pod.W.thermalScale) orders a.c.large one_pos r id
@@ -118,7 +118,7 @@ def arrayPanels (z : UnitAddTorus (Fin n)) (hξ : 0 < ξ)
   have hw := hr.warm (Calendar.dyadic orders r id)
   intro H g j
   exact compilePanel (v.pairAt i j) ha inner cal hb (φ j) z (D j) (hm j) (hm' j)
-    fit q hc K hz d₀ hs hξ (A j) (href j) H (mode_ok a.c ht) hw hr (g j)
+    fit q hc K hz d₀ hs hξ (A j) pick (href j) H (mode_ok a.c ht) hw hr (g j)
     (hE j) (hE' j) hC hK
 
 
