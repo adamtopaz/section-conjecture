@@ -52,4 +52,25 @@ theorem isUnit_waist_pairing {D : Matrix I I ℚ} (hD : IsUnit D) :
   rw [Algebra.smul_def]
   exact (h.map (algebraMap ℂ (Matrix I I ℂ))).mul (hD.map (algebraMap ℚ ℂ).mapMatrix)
 
+
+/-- Diagonal data at one reference point of the face, with the cycles
+and forms indexed independently. The first pairing is rational before
+integration. The last pairing uses jumps after the line correction. -/
+structure FaceBlocks (M : Matrix n n ℂ) (e e' : n ≃ I ⊕ (J ⊕ K)) where
+  residue : Matrix I I ℚ
+  perfect : IsUnit residue
+  waist : (reindex e e' M).toBlocks₁₁ =
+    (2 * Real.pi * Complex.I) • residue.map (algebraMap ℚ ℂ)
+  component : IsUnit (reindex e e' M).toBlocks₂₂.toBlocks₁₁
+  jump : IsUnit (reindex e e' M).toBlocks₂₂.toBlocks₂₂
+  zero_residue : ∀ i j, M (e.symm (.inl i)) (e'.symm (.inr j)) = 0
+  exact_on_components : ∀ j k, M (e.symm (.inr (.inl j))) (e'.symm (.inr (.inr k))) = 0
+
+/-- The three diagonal pairings give a unit in the original marking. -/
+theorem FaceBlocks.unit {M : Matrix n n ℂ} {e e' : n ≃ I ⊕ (J ⊕ K)}
+    (b : FaceBlocks M e e') : IsUnit M :=
+  isUnit_limiting_period M e e' (fun i j => b.zero_residue i (.inl j))
+    (fun i k => b.zero_residue i (.inr k)) b.exact_on_components
+    (b.waist.symm ▸ isUnit_waist_pairing b.perfect) b.component b.jump
+
 end SectionConjecture.LogBound.PlaneAnchor

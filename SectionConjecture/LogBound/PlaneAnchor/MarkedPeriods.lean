@@ -1,4 +1,4 @@
-import SectionConjecture.LogBound.PlaneAnchor.MarkedPlane
+import SectionConjecture.LogBound.PlaneAnchor.MarkedTurn
 import SectionConjecture.LogBound.PlaneAnchor.PeriodRows
 import SectionConjecture.LogBound.PlaneAnchor.LimitingPeriod
 
@@ -49,18 +49,32 @@ theorem readsPieces (sub : ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * 
     (c.hom.appTop.hom (P.A j)), fun i => ⟨h i, ?_⟩⟩
   exact P.matrix_on _ L c hv i
 
-/-- The factor on the right is independent of the logarithmic sheet. -/
-theorem untwist {N : Matrix n n ℂ} (hN : N * N = 0)
+/-- One positive turn in the rational flat marking. -/
+def OneTurn (N : Matrix n n ℚ) (a b : H.Mark) : Prop :=
+  ∃ e : H.loc a = H.loc b, ∀ i, Marking.remark e (P.m.b a i) =
+    ∑ j, (1 + N : Matrix n n ℚ) j i • P.m.b b j
+
+/-- The signed shift on the cycles determines the logarithmic factor
+even though the de Rham columns are not yet known to be a basis. -/
+theorem untwist {N : Matrix n n ℚ} (hN : N * N = 0)
     (sub : ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →
       P.Subdivides (s y τ) (fun i j r => F i j r y τ))
     (h : ∀ i j r, Expansion x w (F i j r) (U i j r) (B i j r))
     (unit : IsUnit (assemble U x))
     (turn : ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →
-      P.matrix (s y (τ + 1)) = (1 + N) * P.matrix (s y τ)) :
+      P.OneTurn N (s y τ) (s y (τ + 1))) :
     (∀ i j, AnalyticAt ℂ (fun y => assemble U y i j) x) ∧
     ∀ᶠ y in 𝓝 x, IsUnit (assemble U y) ∧ ∀ τ, Complex.exp (Node.spin * τ) = w y →
-      P.matrix (s y τ) = (1 + τ • N) * assemble U y ∧ IsUnit (P.matrix (s y τ)) :=
-  ⟨analytic_assemble fun i j r => (h i j r).regular,
-    period_factor hN h (P.readsPieces sub) unit turn⟩
+      P.matrix (s y τ) = (1 + τ • N.map (algebraMap ℚ ℂ)) * assemble U y ∧
+        IsUnit (P.matrix (s y τ)) := by
+  have hN' : N.map (algebraMap ℚ ℂ) * N.map (algebraMap ℚ ℂ) = 0 := by
+    rw [← Matrix.map_mul, hN, Matrix.map_zero _ (map_zero _)]
+  refine ⟨analytic_assemble fun i j r => (h i j r).regular,
+    period_factor hN' h (P.readsPieces sub) unit ?_⟩
+  filter_upwards [turn] with y hy
+  intro τ hτ
+  obtain ⟨e, he⟩ := hy τ hτ
+  rw [P.matrix_turn (M := 1 + N) e he, Matrix.map_add _ (map_add _),
+    Matrix.map_one _ (map_zero _) (map_one _)]
 
 end SectionConjecture.LogBound.PlaneTest.MarkedPlane

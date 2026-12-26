@@ -23,7 +23,7 @@ variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℂ Y] {r : ℝ}
     (hQ : DifferentiableOn ℂ Q (ball 0 r))
     (split : ∀ z ∈ ball (0 : Y × ℂ × ℂ) r,
       f z = A (z.1, z.2.1 * z.2.2) + fderiv ℂ Q z (0, z.2.1, -z.2.2))
-    {p p' : Y} {a b : ℂ}
+    {p : Y} {a b : ℂ}
 
 omit [NormedSpace ℂ Y] in
 private lemma mem_u (hp : ‖p‖ < r) (ha : ‖a‖ < r) :
@@ -75,6 +75,7 @@ theorem collar_deriv_v (hp : ‖p‖ < r) (hb : ‖b‖ < r) (hne : b ≠ 0) :
   rw [e]
   exact (hQ.differentiableAt (isOpen_ball.mem_nhds hz)).hasFDerivAt.comp_hasDerivAt b hpath
 
+/-- A continuous function with zero derivative off the origin is constant on each radius. -/
 lemma radial_eq {F : ℂ → ℂ} (hc : ContinuousOn F (ball 0 r))
     (hd : ∀ z, ‖z‖ < r → z ≠ 0 → HasDerivAt F 0 z) (ha : ‖a‖ < r) :
     F a = F 0 := by
@@ -94,47 +95,5 @@ lemma radial_eq {F : ℂ → ℂ} (hc : ContinuousOn F (ball 0 r))
   have e := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hcont hder
     (intervalIntegrable_const (c := (0 : ℂ)))
   simpa [sub_eq_zero] using e.symm
-
-include hQ split in
-/-- The difference of the endpoint values depends only on the two axis restrictions. -/
-theorem collar_crossing_eq (hp : ‖p‖ < r) (hp' : ‖p'‖ < r)
-    (ha : ‖a‖ < r) (hb : ‖b‖ < r)
-    (hu : ∀ u : ℂ, ‖u‖ < r → f (p, u, 0) = f (p', u, 0))
-    (hv : ∀ v : ℂ, ‖v‖ < r → f (p, 0, v) = f (p', 0, v)) :
-    Q (p, 0, b) - Q (p, a, 0) = Q (p', 0, b) - Q (p', a, 0) := by
-  have hA : A (p, 0) = A (p', 0) := by
-    rw [collar_residue split hp, collar_residue split hp']
-    exact hu 0 (by simpa using (norm_nonneg p).trans_lt hp)
-  have cu {y : Y} (hy : ‖y‖ < r) :
-      ContinuousOn (fun u : ℂ => Q (y, u, 0)) (ball 0 r) :=
-    hQ.continuousOn.comp (f := fun u : ℂ => (y, u, (0 : ℂ))) (by fun_prop)
-      (fun _ h => mem_u hy (mem_ball_zero_iff.mp h))
-  have cv {y : Y} (hy : ‖y‖ < r) :
-      ContinuousOn (fun v : ℂ => Q (y, 0, v)) (ball 0 r) :=
-    hQ.continuousOn.comp (f := fun v : ℂ => (y, (0 : ℂ), v)) (by fun_prop)
-      (fun _ h => mem_v hy (mem_ball_zero_iff.mp h))
-  have eu := radial_eq ((cu hp).sub (cu hp')) (fun u h hn => by
-    simpa only [hu u h, hA, sub_self] using
-      (collar_deriv_u hQ split hp h hn).sub (collar_deriv_u hQ split hp' h hn)) ha
-  have ev := radial_eq ((cv hp).sub (cv hp')) (fun v h hn => by
-    simpa only [hv v h, hA, sub_self] using
-      (collar_deriv_v hQ split hp h hn).sub (collar_deriv_v hQ split hp' h hn)) hb
-  rw [← sub_eq_zero, sub_sub_sub_comm]
-  exact sub_eq_zero.mpr (ev.trans eu.symm)
-
-include hQ split in
-/-- For zero residue even different choices of the finite logarithmic constant
-in the two smoothing directions give the same regularized crossing. -/
-theorem zero_residue_crossing_eq (hp : ‖p‖ < r) (hp' : ‖p'‖ < r)
-    (ha : ‖a‖ < r) (hb : ‖b‖ < r)
-    (hu : ∀ u : ℂ, ‖u‖ < r → f (p, u, 0) = f (p', u, 0))
-    (hv : ∀ v : ℂ, ‖v‖ < r → f (p, 0, v) = f (p', 0, v))
-    (h0 : f (p, 0, 0) = 0) (L L' : ℂ) :
-    L * A (p, 0) + Q (p, 0, b) - Q (p, a, 0) =
-      L' * A (p', 0) + Q (p', 0, b) - Q (p', a, 0) := by
-  have h0' : f (p', 0, 0) = 0 := (hu 0 (by simpa using (norm_nonneg p).trans_lt hp)).symm.trans h0
-  rw [collar_residue split hp, collar_residue split hp', h0, h0', mul_zero, mul_zero,
-    zero_add, zero_add]
-  exact collar_crossing_eq hQ split hp hp' ha hb hu hv
 
 end SectionConjecture.LogBound.PlaneAnchor.Node

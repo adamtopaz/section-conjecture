@@ -62,6 +62,7 @@ theorem vertical_tangent {F : B × ℂ × ℂ → ℂ} {p q c : ℂ}
   · rw [mul_div_cancel₀ _ hn, ← mul_div_assoc, rel, mul_div_cancel_left₀ _ hn]
     exact ⟨rfl, rfl⟩
 
+/-- The chain rule for a disc arc with a further real change of speed. -/
 lemma hasDerivAt_comp_arc (s : B) (hρ : HasDerivAt ρ v t)
     (hγ : HasDerivAt γ γ' (ρ t)) (hx : DifferentiableAt ℂ x (s, γ (ρ t))) :
     HasDerivAt (fun r => x (s, γ (ρ r)))

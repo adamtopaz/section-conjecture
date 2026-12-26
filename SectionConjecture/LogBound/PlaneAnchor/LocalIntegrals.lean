@@ -37,6 +37,7 @@ theorem neg {F U B} (h : Expansion x w F U B) : Expansion x w (-F) (-U) (-B) := 
   refine ⟨c.neg, ?_⟩
   simp only [Pi.neg_apply, intervalIntegral.integral_neg, e, mul_neg, neg_add]
 
+/-- A regular disc arc contributes only the difference of its endpoint primitives. -/
 theorem arc [FiniteDimensional ℂ X] {D : Set X} (ho : IsOpen D) (hx : x ∈ D)
     {c : ℂ} {r : ℝ} {f : X × ℂ → ℂ} (hf : AnalyticOnNhd ℂ f (D ×ˢ ball c r))
     {γ v : X → ℝ → ℂ}
@@ -66,6 +67,7 @@ namespace Node.Split
 variable {ι : Type} [Fintype ι] {f : (ι → ℂ) × ℂ × ℂ → ℂ} (D : Split f)
     {P : X → ι → ℂ} {a b : ℂ}
 
+/-- The integrand on a crossing is continuous up to both ends. -/
 lemma continuous_density {p : ι → ℂ} (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r)
     (hb : ‖b‖ < D.r) {L : ℂ} (hL : L.re ≤ 0) :
     ContinuousOn (fun t => L * f (p, traverse a b L t)) (Icc (0:ℝ) 1) :=

@@ -47,20 +47,10 @@ def slope (p : ι → ℂ) (q : ℂ) : ℂ := spin * D.A (p, q)
 def finitePart (p : ι → ℂ) (a b e l : ℂ) : ℂ :=
   l * D.A (p, a * b * e) + D.Q (p, a * e, b) - D.Q (p, a, b * e)
 
+/-- At zero time only the axis endpoints and the finite logarithm remain. -/
 theorem finitePart_zero (l : ℂ) :
     D.finitePart p a b 0 l = l * D.A (p, 0) + D.Q (p, 0, b) - D.Q (p, a, 0) := by
   simp [finitePart]
-
-theorem finitePart_face {p' : ι → ℂ} (hp : ‖p‖ < D.r) (hp' : ‖p'‖ < D.r)
-    (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r)
-    (hu : ∀ u : ℂ, ‖u‖ < D.r → f (p, u, 0) = f (p', u, 0))
-    (hv : ∀ v : ℂ, ‖v‖ < D.r → f (p, 0, v) = f (p', 0, v))
-    (l l' : ℂ) :
-    D.finitePart p a b 0 l - D.finitePart p' a b 0 l' = (l - l') * f (p, 0, 0) := by
-  have eq := collar_crossing_eq D.prim.differentiableOn D.eqn hp hp' ha hb hu hv
-  have e := hu 0 (by simpa using D.pos)
-  rw [finitePart_zero, finitePart_zero, collar_residue D.eqn hp, collar_residue D.eqn hp', ← e]
-  linear_combination eq
 
 /-- Splitting a crossing uses the actual waist at its starting point. -/
 theorem decompose (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r)

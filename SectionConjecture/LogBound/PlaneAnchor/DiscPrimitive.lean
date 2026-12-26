@@ -28,6 +28,23 @@ variable {U : Set Y} {c z : ℂ} {r : ℝ} {f : Y × ℂ → ℂ} {p : Y}
 def primitive (c : ℂ) (f : Y × ℂ → ℂ) (x : Y × ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, f (x.1, c + t * (x.2 - c)) * (x.2 - c)
 
+/-- The endpoint term on a disc depends only on the restricted coefficient
+and the two endpoints, even for different parameter spaces. -/
+theorem primitive_face {Y Y' : Type*} {p : Y} {p' : Y'} {c a b a' b' : ℂ} {r : ℝ}
+    {f : Y × ℂ → ℂ} {g : Y' × ℂ → ℂ}
+    (ha : a ∈ ball c r) (hb : b ∈ ball c r) (ea : a = a') (eb : b = b')
+    (h : ∀ u ∈ ball c r, f (p, u) = g (p', u)) :
+    primitive c f (p, b) - primitive c f (p, a) =
+      primitive c g (p', b') - primitive c g (p', a') := by
+  have e (z : ℂ) (hz : z ∈ ball c r) : primitive c f (p, z) = primitive c g (p', z) := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le zero_le_one] at ht
+    refine congrArg (· * (z - c)) (h (c + t * (z - c)) ?_)
+    rw [mem_ball, dist_eq_norm] at hz ⊢
+    rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_of_nonneg ht.1]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans_lt hz
+  rw [e _ hb, e _ ha, ea, eb]
+
 private lemma segment_mem (hz : z ∈ ball c r) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     c + t * (z - c) ∈ ball c r := by
   rw [mem_ball, dist_eq_norm] at hz ⊢

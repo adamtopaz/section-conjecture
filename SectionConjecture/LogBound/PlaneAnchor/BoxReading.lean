@@ -33,6 +33,7 @@ structure Split (f : (ι → ℂ) × ℂ × ℂ → ℂ) where
 
 variable {f : (ι → ℂ) × ℂ × ℂ → ℂ}
 
+/-- Shrink the germ from the collar decomposition to one positive radius. -/
 theorem exists_split (hf : AnalyticAt ℂ f 0) : Nonempty (Split f) := by
   obtain ⟨A, Q, hA, hQ, e⟩ := collar f hf
   have c : Tendsto (fun z : (ι → ℂ) × ℂ × ℂ => (z.1, z.2.1 * z.2.2)) (𝓝 0) (𝓝 0) := by
@@ -51,16 +52,19 @@ namespace Split
 
 variable (D : Split f) {p : ι → ℂ} {a b L : ℂ}
 
+/-- The box uses the maximum of the three coordinate norms. -/
 lemma inside (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r) :
     (p, a, b) ∈ ball 0 D.r := by
   simpa [mem_ball_zero_iff, Prod.norm_def] using And.intro hp (And.intro ha hb)
 
+/-- A logarithmic interpolation stays in the box for nonpositive real increment. -/
 lemma along (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r) (hl : L.re ≤ 0) :
     MapsTo (fun t : ℝ => (p, traverse a b L t)) (Icc 0 1) (ball 0 D.r) := by
   intro t ht
   obtain ⟨_, hu, hv⟩ := traverse_bounds a b L hl ht
   exact D.inside hp (hu.trans_lt ha) (hv.trans_lt hb)
 
+/-- The crossing integral exists on the closed time interval. -/
 lemma integrable (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r) (hl : L.re ≤ 0) :
     IntervalIntegrable (fun t => L * f (p, traverse a b L t)) volume 0 1 := by
   apply ContinuousOn.intervalIntegrable
@@ -68,6 +72,7 @@ lemma integrable (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r) 
   exact continuousOn_const.mul (D.form.continuousOn.comp
     (by unfold traverse; fun_prop) (D.along hp ha hb hl))
 
+/-- Integrate the exact part between the two ends of the crossing. -/
 theorem read (hp : ‖p‖ < D.r) (ha : ‖a‖ < D.r) (hb : ‖b‖ < D.r) (hl : L.re ≤ 0) :
     reading f p a b L = L * D.A (p, a * b * Complex.exp L) +
       D.Q (p, a * Complex.exp L, b) - D.Q (p, a, b * Complex.exp L) := by

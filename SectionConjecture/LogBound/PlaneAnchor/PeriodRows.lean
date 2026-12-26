@@ -37,6 +37,7 @@ structure Pieces (G : n → ℝ → ℂ) (H : n → Fin k → ℝ → ℂ) where
     speed r t • H j r (param r t) =
       (cuts r.succ - cuts r.castSucc) • G j (cuts r.castSucc + (cuts r.succ - cuts r.castSucc) * t)
 
+/-- Read each column of the loop by adding its oriented pieces. -/
 theorem Pieces.integral {G : n → ℝ → ℂ} {H : n → Fin k → ℝ → ℂ}
     (d : Pieces G H) (j : n) (hc : ∀ r, ContinuousOn (H j r) (Icc 0 1)) :
     (∫ t in (0:ℝ)..1, G j t) = ∑ r, ∫ t in (0:ℝ)..1, H j r t :=
@@ -51,6 +52,7 @@ def assemble {k : n → ℕ} (U : ∀ i, n → Fin (k i) → X → ℂ) (y : X) 
   Matrix.of fun i j => ∑ r, U i j r y
 
 omit [Fintype n] [DecidableEq n] in
+/-- Holomorphy of each term gives holomorphy of the assembled entries. -/
 theorem analytic_assemble {k : n → ℕ} {U : ∀ i, n → Fin (k i) → X → ℂ}
     (h : ∀ i j r, AnalyticAt ℂ (U i j r) x) (i j : n) :
     AnalyticAt ℂ (fun y => assemble U y i j) x := by
@@ -72,6 +74,7 @@ def ReadsPieces (w : X → ℂ) (P : X → ℂ → Matrix n n ℂ)
         ∀ j, P y τ i j = ∫ t in (0:ℝ)..1, G i j t
 
 omit [DecidableEq n] in
+/-- Sum the finite terms and the coefficients of logarithmic time separately. -/
 theorem period_expansion (h : ∀ i j r, Expansion x w (H i j r) (U i j r) (B i j r))
     (read : ReadsPieces w P H x) :
     ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →

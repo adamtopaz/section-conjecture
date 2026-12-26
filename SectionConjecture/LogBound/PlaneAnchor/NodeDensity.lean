@@ -40,11 +40,13 @@ private lemma analyticAt_partial (hx : AnalyticAt ℂ x z) (d : Y × ℂ × ℂ)
     AnalyticAt ℂ (fun t => fderiv ℂ x t d) z :=
   ((ContinuousLinearMap.apply ℂ ℂ d).analyticAt _).comp hx.fderiv
 
+/-- The vertical Jacobian depends holomorphically on all the parameters. -/
 theorem analyticAt_jacobian (hx : AnalyticAt ℂ x z) (hy : AnalyticAt ℂ y z) :
     AnalyticAt ℂ (jacobian x y) z :=
   ((analyticAt_partial hx (0, 1, 0)).mul (analyticAt_partial hy (0, 0, 1))).sub
     ((analyticAt_partial hx (0, 0, 1)).mul (analyticAt_partial hy (0, 1, 0)))
 
+/-- The plane form gives an analytic coefficient where the local factor is a unit. -/
 theorem analyticAt_density (hA : AnalyticAt ℂ A z) (hx : AnalyticAt ℂ x z)
     (hy : AnalyticAt ℂ y z) (hb : AnalyticAt ℂ b z) (hn : b z ≠ 0) :
     AnalyticAt ℂ (density A x y b) z :=
