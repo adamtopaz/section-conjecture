@@ -78,6 +78,63 @@ variable {Γ : Type} [Fintype Γ] [Nonempty Γ]
 
 local notation "mark" => orderedSheet (D := Joint) (N := N₁) b₀ χ r
 
+section Independent
+
+variable {I₂ : Type} (w : I₂ → P₁.A)
+local notation "mixed" => Sum.elim (P₁.left ∘ slot) w
+
+set_option maxHeartbeats 400000 in
+/-- Keep the ordered lifts and their full multiplicities when changing
+the right parameters of the paired coordinates. -/
+theorem exists_ordered_window_independent
+    (het : (MvPolynomial.aeval (R := k) mixed).toRingHom.Etale) (hS : IsOpen S)
+    {ι₀ : Type} [Fintype ι₀] (cuts : ι₀ → Cut A₀) (hg : 0 < g) (i : ι₀)
+    (hT : b.hom ⁻¹ᵁ (cuts i).locus ≤ (principalEmb O C.P.d).opensRange)
+    (c₀ : Coordinates A₀ (2 * g)) {L₀ H₀ : ℝ}
+    (hdom : S ⊆ ((Cut.divisors o cuts hg).sections c₀).region.domain L₀)
+    (hE : ∀ v ∈ S, ev.u v = chartValue O (pointAt hincl b o.lie v))
+    (B₀ : (N₁ →+* ℂ) → ℂ → R.M.D.R →+* ℂ)
+    (hb : ∀ χ, overPeriod o cuts hg (periodProjection b C) L₀ χ → R.coverDisc H₀ L₀ B₀ χ)
+    (hf : ∀ j, (u.val j).support.Finite)
+    (h₀ : (τ.comp χ).comp b₀ = ev.ρ hx x₀)
+    (p₁ : Γ → ringC →+* qbar)
+    (hp : ∀ t, (p₁ t).comp π = χ.comp (r.base t).toRingHom)
+    (hpair : ∀ t t', (p₁ t).comp (algebraMap P₁.A ringC) =
+      (p₁ t').comp (algebraMap P₁.A ringC)) (η : X ⊕ I₂ → Option Z) :
+    letI := coordinates (k := k) P₁.plus.toRingHom N₁ mixed
+    ∀ l : ∀ t, Receiver.Lift k (p₁ t) η,
+      ∃ (v : (J₁ → ℂ) → Space g) (Q : Fin r.marks → (J₁ → ℂ) → Joint →+* ℂ)
+          (W : Set (J₁ → ℂ)), W ∈ 𝓝 0 ∧ v 0 = x₀ ∧ ContinuousOn v W ∧
+        (∀ t, Q t 0 = τ.comp (mark t)) ∧ (∀ t x, ContinuousOn (fun z => Q t z x) W) ∧
+        (∀ t z, z ∈ W → (readPoint (l (r.lift t)) u τ z).comp π = xb (Q t z) ∧
+          R.discAt paths frames levels vertices H₀ L₀ (B₀ ∘ xb) (Q t z)) ∧
+        ∀ z ∈ W, v z ∈ S ∧ ∀ {h w : ℕ} (order : Fin h ≃ Fin r.marks × Fin w),
+          ∃ e : Fin h ↪ Sol (ev.ρ hx (v z)) Joint × Fin w,
+            ∀ i, (e i).1.toRingHom = Q (order i).1 z ∧ (e i).2 = (order i).2 := by
+  let := coordinates (k := k) P₁.plus.toRingHom N₁ mixed
+  intro l
+  have hi : Function.Injective (fun t => (mark t, (0 : Fin 1))) := by
+    intro t t' h
+    have he := congrArg Prod.fst h
+    exact orderedSheet_injective (D := Joint) (N := N₁) b₀ χ r he
+  have ha (t x) : τ (mark t (algebraMap R₁ Joint x)) = ev.ρ hx x₀ x := by
+    rw [orderedSheet_base]
+    exact RingHom.congr_fun h₀ x
+  have hχ (t) : (p₁ (r.lift t)).comp π = xb (mark t) :=
+    (hp _).trans (orderedSheet_cover (D := Joint) (N := N₁) b₀ χ r t).symm
+  obtain ⟨v, Q', W, hw, hv, hc, hm, hq, hd, h⟩ :=
+    R.exists_row_window_independent paths frames levels vertices ev hx 1
+      b hincl o P₁ u τ w het hS cuts hg i
+      hT c₀ hdom hE B₀ hb hf (rows := Fin r.marks) ⟨0, r.marks.pos⟩ (fun _ => 0)
+      mark hi ha (p₁ ∘ r.lift)
+      hχ (fun _ => hpair _ _) η (fun t => l (r.lift t))
+  refine ⟨v, Q', W, hw, hv, hc, hm, hq, hd, fun z hz => ?_⟩
+  obtain ⟨hs, a, he⟩ := h z hz
+  refine ⟨hs, fun {_ _} order => ⟨repeatSheets a order, fun j => ?_⟩⟩
+  exact ⟨(he (order j).1).1, rfl⟩
+
+end Independent
+
 set_option maxHeartbeats 400000 in
 /-- Use the full algebraic order, with a point on the paired chart for
 each lift. The initial graph points are prescribed by the markings. -/
@@ -104,27 +161,9 @@ theorem exists_ordered_window (hS : IsOpen S)
           R.discAt paths frames levels vertices H₀ L₀ (B₀ ∘ xb) (Q t z)) ∧
         ∀ z ∈ W, v z ∈ S ∧ ∀ {h w : ℕ} (order : Fin h ≃ Fin r.marks × Fin w),
           ∃ e : Fin h ↪ Sol (ev.ρ hx (v z)) Joint × Fin w,
-            ∀ i, (e i).1.toRingHom = Q (order i).1 z ∧ (e i).2 = (order i).2 := by
-  let := coordinates (k := k) P₁.plus.toRingHom N₁ args
-  intro l
-  have hi : Function.Injective (fun t => (mark t, (0 : Fin 1))) := by
-    intro t t' h
-    have he := congrArg Prod.fst h
-    exact orderedSheet_injective (D := Joint) (N := N₁) b₀ χ r he
-  have ha (t x) : τ (mark t (algebraMap R₁ Joint x)) = ev.ρ hx x₀ x := by
-    rw [orderedSheet_base]
-    exact RingHom.congr_fun h₀ x
-  have hχ (t) : (p₁ (r.lift t)).comp π = xb (mark t) :=
-    (hp _).trans (orderedSheet_cover (D := Joint) (N := N₁) b₀ χ r t).symm
-  obtain ⟨v, Q', W, hw, hv, hc, hm, hq, hd, h⟩ :=
-    R.exists_row_window paths frames levels vertices ev hx 1 b hincl o P₁ u τ hS cuts hg i
-      hT c₀ hdom hE B₀ hb hf (rows := Fin r.marks) ⟨0, r.marks.pos⟩ (fun _ => 0)
-      mark hi ha (p₁ ∘ r.lift)
-      hχ (fun _ => hpair _ _) η (fun t => l (r.lift t))
-  refine ⟨v, Q', W, hw, hv, hc, hm, hq, hd, fun z hz => ?_⟩
-  obtain ⟨hs, a, he⟩ := h z hz
-  refine ⟨hs, fun {_ _} order => ⟨repeatSheets a order, fun j => ?_⟩⟩
-  exact ⟨(he (order j).1).1, rfl⟩
+            ∀ i, (e i).1.toRingHom = Q (order i).1 z ∧ (e i).2 = (order i).2 :=
+  R.exists_ordered_window_independent paths frames levels vertices ev hx b hincl o P₁ u τ b₀ χ r
+    (P₁.right ∘ δ) P₁.etale hS cuts hg i hT c₀ hdom hE B₀ hb hf h₀ p₁ hp hpair η
 
 end BlockModel
 end SectionConjecture.LogBound.TraceCharts

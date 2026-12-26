@@ -73,6 +73,53 @@ local notation "ringC" => Cover P₁.plus.toRingHom N₁
 local notation "args" => Sum.elim (P₁.left ∘ slot) (P₁.right ∘ δ)
 local notation "π" => fromCover P₁.plus.toRingHom N₁
 
+section Independent
+
+variable {I₂ : Type} (w : I₂ → P₁.A)
+local notation "mixed" => Sum.elim (P₁.left ∘ slot) w
+
+include nWindows in
+/-- The right coordinates may be chosen directly on the pair chart,
+independently of its original presentation. The mixed étale map
+suffices, since the initial lift is specified by the cover reading. -/
+theorem exists_pair_window_independent
+    (het : (MvPolynomial.aeval (R := k) mixed).toRingHom.Etale) (hS : IsOpen S)
+    {ι₀ : Type} [Fintype ι₀] (cuts : ι₀ → Cut A₀) (hg : 0 < g) (i : ι₀)
+    (hT : b.hom ⁻¹ᵁ (cuts i).locus ≤ (principalEmb O C.P.d).opensRange)
+    (c₀ : Coordinates A₀ (2 * g)) {L₀ H₀ : ℝ}
+    (hdom : S ⊆ ((Cut.divisors o cuts hg).sections c₀).region.domain L₀)
+    (hE : ∀ v ∈ S, ev.u v = chartValue O (pointAt hincl b o.lie v))
+    (B₀ : (N₁ →+* ℂ) → ℂ → R.M.D.R →+* ℂ)
+    (hb : ∀ χ, overPeriod o cuts hg (periodProjection b C) L₀ χ → R.coverDisc H₀ L₀ B₀ χ)
+    (hf : ∀ j, (u.val j).support.Finite) (φ : Joint →+* qbar)
+    (h₀ : ∀ r, τ (φ (algebraMap R₁ Joint r)) = ev.ρ hx x₀ r)
+    (p₁ : ringC →+* qbar) (hp : p₁.comp π = xb φ) (η : X ⊕ I₂ → Option Z) :
+    letI := coordinates (k := k) P₁.plus.toRingHom N₁ mixed
+    ∀ l : Receiver.Lift k p₁ η,
+      ∃ (v : (J₁ → ℂ) → Space g) (M : Space g → Joint →+* ℂ) (W : Set (J₁ → ℂ)),
+        W ∈ 𝓝 0 ∧ v 0 = x₀ ∧ M x₀ = τ.comp φ ∧ ContinuousOn v W ∧
+        (∀ x, ContinuousOn (fun z => M (v z) x) W) ∧
+        ∀ z ∈ W, v z ∈ S ∧ (readPoint l u τ z).comp π = xb (M (v z)) ∧
+          R.discAt paths frames levels vertices H₀ L₀ (B₀ ∘ xb) (M (v z)) ∧
+          (∀ r, M (v z) (algebraMap R₁ Joint r) = ev.ρ hx (v z) r) ∧
+          ∀ x, AnalyticAt ℂ (fun w => M w x) (v z) := by
+  let := coordinates (k := k) P₁.plus.toRingHom N₁ mixed
+  intro l
+  have := C.P.etale B.ring
+  have he : Algebra.Etale (MvPolynomial (X ⊕ I₂) k) ringC :=
+    cover_etale P₁.plus.toRingHom N₁ mixed het
+  have hin := (principal_value O C.P.d _ (hT
+    (transported_mem b (base_over hincl) o cuts hg c₀ (hdom hx) i))).1
+  obtain ⟨v, M, W, hw, hv, hm, hv', -, hc, heval⟩ :=
+    R.exists_read_sheetLift paths frames levels vertices ev hx nWindows b hincl o l u τ π
+      hS hE hin hf (z₀ := 0) (fun _ _ => rfl) (fromCover_ground P₁.plus N₁ mixed) φ hp h₀
+  refine ⟨v, M, W, hw, hv, hm, hv', hc, fun z hz => ?_⟩
+  obtain ⟨hs, -, he, hρ, ha⟩ := heval z hz
+  exact ⟨hs, he, R.discAt_period b o cuts hg i paths frames levels vertices hincl ev hx
+    hT c₀ hdom hE B₀ hb hs _ hρ, hρ, ha⟩
+
+end Independent
+
 include nWindows in
 /-- Fix the whole joint graph once, before the Fourier readings.
 The continuous graph points and the discs meet the hypotheses
@@ -96,21 +143,9 @@ theorem exists_pair_window (hS : IsOpen S)
         ∀ z ∈ W, v z ∈ S ∧ (readPoint l u τ z).comp π = xb (M (v z)) ∧
           R.discAt paths frames levels vertices H₀ L₀ (B₀ ∘ xb) (M (v z)) ∧
           (∀ r, M (v z) (algebraMap R₁ Joint r) = ev.ρ hx (v z) r) ∧
-          ∀ x, AnalyticAt ℂ (fun w => M w x) (v z) := by
-  let := coordinates (k := k) P₁.plus.toRingHom N₁ args
-  intro l
-  have := C.P.etale B.ring
-  have he : Algebra.Etale (MvPolynomial (X ⊕ I₀) k) ringC :=
-    cover_etale P₁.plus.toRingHom N₁ args P₁.etale
-  have hin := (principal_value O C.P.d _ (hT
-    (transported_mem b (base_over hincl) o cuts hg c₀ (hdom hx) i))).1
-  obtain ⟨v, M, W, hw, hv, hm, hv', -, hc, heval⟩ :=
-    R.exists_read_sheetLift paths frames levels vertices ev hx nWindows b hincl o l u τ π
-      hS hE hin hf (z₀ := 0) (fun _ _ => rfl) (fromCover_ground P₁.plus N₁ args) φ hp h₀
-  refine ⟨v, M, W, hw, hv, hm, hv', hc, fun z hz => ?_⟩
-  obtain ⟨hs, -, he, hρ, ha⟩ := heval z hz
-  exact ⟨hs, he, R.discAt_period b o cuts hg i paths frames levels vertices hincl ev hx
-    hT c₀ hdom hE B₀ hb hs _ hρ, hρ, ha⟩
+          ∀ x, AnalyticAt ℂ (fun w => M w x) (v z) :=
+  R.exists_pair_window_independent paths frames levels vertices ev hx nWindows b hincl o
+    P₁ u τ (P₁.right ∘ δ) P₁.etale hS cuts hg i hT c₀ hdom hE B₀ hb hf φ h₀ p₁ hp η
 
 end BlockModel
 end SectionConjecture.LogBound.TraceCharts
