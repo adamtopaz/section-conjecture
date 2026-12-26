@@ -75,7 +75,7 @@ theorem collar_deriv_v (hp : ‖p‖ < r) (hb : ‖b‖ < r) (hne : b ≠ 0) :
   rw [e]
   exact (hQ.differentiableAt (isOpen_ball.mem_nhds hz)).hasFDerivAt.comp_hasDerivAt b hpath
 
-private lemma radial_eq {F : ℂ → ℂ} (hc : ContinuousOn F (ball 0 r))
+lemma radial_eq {F : ℂ → ℂ} (hc : ContinuousOn F (ball 0 r))
     (hd : ∀ z, ‖z‖ < r → z ≠ 0 → HasDerivAt F 0 z) (ha : ‖a‖ < r) :
     F a = F 0 := by
   by_cases hz : a = 0

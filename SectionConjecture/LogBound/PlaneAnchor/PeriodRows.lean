@@ -60,28 +60,29 @@ theorem analytic_assemble {k : n → ℕ} {U : ∀ i, n → Fin (k i) → X → 
     (fun _ _ hf hg => hf.add hg) analyticAt_const (fun r _ => h i j r)
 
 variable {k : n → ℕ} {P : X → ℂ → Matrix n n ℂ}
-    {G : X → ℂ → n → n → ℝ → ℂ}
     {H : ∀ i, n → Fin (k i) → X → ℂ → ℝ → ℂ}
     {U B : ∀ i, n → Fin (k i) → X → ℂ}
 
 /-- Read the marked matrix itself using the geometric densities on each sheet. -/
 def ReadsPieces (w : X → ℂ) (P : X → ℂ → Matrix n n ℂ)
-    (G : X → ℂ → n → n → ℝ → ℂ) (H : ∀ i, n → Fin (k i) → X → ℂ → ℝ → ℂ) (x : X) : Prop :=
-  ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y → ∀ i,
-    Nonempty (Pieces (G y τ i) (fun j r => H i j r y τ)) ∧
-      ∀ j, P y τ i j = ∫ t in (0:ℝ)..1, G y τ i j t
+    (H : ∀ i, n → Fin (k i) → X → ℂ → ℝ → ℂ) (x : X) : Prop :=
+  ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →
+    ∃ G : n → n → ℝ → ℂ, ∀ i,
+      Nonempty (Pieces (G i) (fun j r => H i j r y τ)) ∧
+        ∀ j, P y τ i j = ∫ t in (0:ℝ)..1, G i j t
 
 omit [DecidableEq n] in
 theorem period_expansion (h : ∀ i j r, Expansion x w (H i j r) (U i j r) (B i j r))
-    (read : ReadsPieces w P G H x) :
+    (read : ReadsPieces w P H x) :
     ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →
       P y τ = assemble U y + τ • assemble B y := by
   have hall := eventually_all.mpr fun i => eventually_all.mpr fun j =>
     eventually_all.mpr fun r => (h i j r).formula
   filter_upwards [read, hall] with y hy hu
   intro τ hτ
+  obtain ⟨G, hG⟩ := hy τ hτ
   ext i j
-  obtain ⟨⟨d⟩, he⟩ := hy τ hτ i
+  obtain ⟨⟨d⟩, he⟩ := hG i
   rw [he j, d.integral j (fun r => (hu i j r τ hτ).1)]
   change (∑ r, ∫ t in (0:ℝ)..1, H i j r y τ t) =
     (∑ r, U i j r y) + τ * ∑ r, B i j r y
@@ -91,7 +92,7 @@ theorem period_expansion (h : ∀ i j r, Expansion x w (H i j r) (U i j r) (B i 
 /-- The untwisted period on every logarithmic sheet near the face. -/
 theorem period_factor {N : Matrix n n ℂ} (hN : N * N = 0)
     (h : ∀ i j r, Expansion x w (H i j r) (U i j r) (B i j r))
-    (read : ReadsPieces w P G H x) (unit : IsUnit (assemble U x))
+    (read : ReadsPieces w P H x) (unit : IsUnit (assemble U x))
     (turn : ∀ᶠ y in 𝓝 x, ∀ τ, Complex.exp (Node.spin * τ) = w y →
       P y (τ + 1) = (1 + N) * P y τ) :
     ∀ᶠ y in 𝓝 x, IsUnit (assemble U y) ∧ ∀ τ, Complex.exp (Node.spin * τ) = w y →
