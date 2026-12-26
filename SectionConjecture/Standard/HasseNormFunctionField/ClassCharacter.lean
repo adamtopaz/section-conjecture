@@ -11,7 +11,7 @@ Let `K` be a function field over a finite field `k`. For a complex character `χ
 class group, let `A_m(χ)` be the sum of `χ` over the effective divisors of degree `m`. If `χ` is
 nontrivial on the classes of degree zero, then `A_m(χ) = 0` for large `m`, because by Riemann's
 theorem every class of large degree contains the same number of effective divisors
-(H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section V.1). The logarithmic
+(H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section 5.1). The logarithmic
 derivative of `∑ A_m(χ) T^m` is a sum over the places. Comparing it with that of the trivial
 character shows: a subgroup of the class group that contains `t [P]` for every place `P` and
 every `t` with `n ∣ t deg P` contains all classes of degree zero.

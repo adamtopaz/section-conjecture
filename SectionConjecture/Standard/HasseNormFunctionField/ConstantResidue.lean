@@ -10,7 +10,7 @@ Let `F = K k'` be a constant extension of a function field `K` over a finite fie
 unramified, so the decomposition group of a place `P` of `F` has order `f(P)`. It acts faithfully
 on the constants `k'`, and an element that induces the Frobenius of the residue extension acts on
 `k'` as `c ↦ c ^ (q ^ deg (P ∩ K))` (H. Stichtenoth, *Algebraic Function Fields and Codes*,
-2nd ed., Section III.6). Hence `f(P)` divides `t` whenever `[k' : k]` divides `t deg (P ∩ K)`.
+2nd ed., Section 3.6). Hence `f(P)` divides `t` whenever `[k' : k]` divides `t deg (P ∩ K)`.
 -/
 
 set_option autoImplicit false

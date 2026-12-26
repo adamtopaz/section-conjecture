@@ -8,7 +8,7 @@ import TauCeti.FieldTheory.FunctionField.Place.Extension.Galois
 # The norm of divisors in a Galois extension of function fields
 
 For a finite Galois extension `F/K` of function fields over `k`, the norm of a place `P` of `F`
-is `f(P) [P ∩ K]` (H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section III.1
+is `f(P) [P ∩ K]` (H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section 3.1
 treats the conorm; the norm is its counterpart). It preserves degrees, its composition with the
 conorm is the sum over the Galois group, and the norm of the divisor of `z` is the divisor of the
 norm of `z`.

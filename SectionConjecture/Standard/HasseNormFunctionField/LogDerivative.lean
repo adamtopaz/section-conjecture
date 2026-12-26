@@ -7,7 +7,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 # Logarithmic derivatives of complex power series
 
 Formal bookkeeping for the L-series of a class character of a function field over a finite field
-(H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section V.1). A power series with
+(H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Section 5.1). A power series with
 constant term one is determined by its logarithmic derivative `T f' / f`. The product of `f (ζ T)`
 over the `n`-th roots of unity `ζ` only sees the coefficients of the logarithmic derivative
 whose index is divisible by `n`.
