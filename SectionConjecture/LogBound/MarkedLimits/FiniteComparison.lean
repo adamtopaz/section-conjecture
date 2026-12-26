@@ -1,3 +1,4 @@
+import SectionConjecture.LogBound.PeriodBoxes.BoxPath
 import SectionConjecture.LogBound.PathReadings.ArcMatrix
 import SectionConjecture.LogBound.TorusLevels.AssignedRows
 
@@ -162,6 +163,7 @@ private theorem shift_zero {F₀ : Type} [Field F₀] [Algebra F₀ ℂ] {A₀ :
     funext i
     exact Int.cast_zero
   rwa [Mark.pull, Matrix.mulVec_zero, zero_add, hred] at hp
+
 variable [IsAlgClosed k]
 
 local notation "atArch" => commonEmbedding sel y₀ C
@@ -241,6 +243,49 @@ theorem assigned_arc_matrix (logs : OutcomeLogs sel y₀ C T₀ M a v)
     (J := Bool → Fin (2 * f.π.a) → ℂ)
     (fun lower => (logs.paths lower).numerator)
     (fun lower a' => (htors M hcop _ (logs.numerator_period lower) a').mp)
+
+set_option maxHeartbeats 400000 in
+/-- Construct both working-box markings from the assigned logarithms.
+Their basis is the same transported standard basis. A single change
+matrix reads the assigned short data, acts on every full marking
+and records the torsion displacement on every shorter band. -/
+theorem assigned_markings (logs : OutcomeLogs sel y₀ C T₀ M a v)
+    (ha : Assigned C T₀ M a) (hm : Odd M) (ht : M • T₀ = 0) :
+    let _ : NeZero N := ⟨by positivity⟩
+    ∃ (b₀ : Mark (2 * f.π.a) N (f.π.A.map atArch (projectAt (T₀ + sectionValue C))))
+      (b₁ : Mark (2 * f.π.a) N (archTorsion sel y₀ C T₀)),
+    b₀.basis = (Marking.Basis.standard (2 * f.π.a) N).transport F.w.c.loc.symm ∧
+    b₁.basis = b₀.basis ∧
+    let p₀ := intoBox a
+    let L := PathCoordinates.matrix b₀.basis p₀.basis
+    b₀.shift p₀ = 0 ∧
+    (2 ^ j : ℕ) • b₀.root =
+      f.π.A.map (arch e sel y₀) (alternative e.pkt (e.basePoint sel y₀).2.1) +
+        f.π.A.map atArch (projectAt (PathLifts.split M (2 ^ r.level i) T₀)) ∧
+    (∀ u' : Fin (2 * f.π.a) → ℤ,
+      (2 ^ j : ℕ) • b₀.basis.map (L.val *ᵥ reduce N u') =
+        f.π.A.map (arch e sel y₀)
+          (PathReadings.cycles e.pkt (e.pkt.point.T.T • reduce e.pkt.point.T.n u'))) ∧
+    (∀ (a' : Full C T₀ j) (x' : Records (2 * f.π.a) N),
+      b₀.pull (intoBox a') x' = L.val *ᵥ a.pull a' x') ∧
+    ∃ a₁ : Mark (2 * f.π.a) N T₀,
+      a₁.root = PathLifts.split M N T₀ ∧ a₁.basis = a.basis ∧
+      (∀ (a' : Mark (2 * f.π.a) N T₀) (x' : Records (2 * f.π.a) N),
+        b₁.pull (intoBox a') x' = L.val *ᵥ a₁.pull a' x' + b₁.shift (intoBox a₁)) ∧
+      ∀ lower, M • b₁.shift (intoBox a₁) = reduce N (logs.paths lower).numerator ∧
+        ∀ (W n₀ : ℕ) (eq : N = W * n₀) (hw : W ≠ 0) (hn : n₀ ≠ 0),
+          M • (PathLifts.cut b₁ eq hw hn).shift (PathLifts.cut (intoBox a₁) eq hw hn) =
+            reduce n₀ (logs.paths lower).numerator := by
+  let : NeZero N := ⟨by positivity⟩
+  have h := logs.values.2.2.1.trans (arch_common_eq sel y₀ C T₀).symm
+  have Hc := PeriodBoxes.boxPathGoal (A := f.π.A) (g := f.π.a) (n := N)
+    (Y := f.π.A.map atArch (projectAt (T₀ + sectionValue C))) F.w.c v (N • logs.rootLog) h
+  have Ha := PeriodBoxes.boxPathGoal (A := f.π.A) (g := f.π.a) (n := N)
+    (Y := archTorsion sel y₀ C T₀) F.w.c v logs.arcLog logs.values.2.2.2
+  have he := Ha.choose_spec.1.trans Hc.choose_spec.1.symm
+  have hx := assigned_cycles sel y₀ C T₀ M a v logs ha Hc.choose Hc.choose_spec.2.1
+  exact ⟨Hc.choose, Ha.choose, Hc.choose_spec.1, he, hx.1, hx.2.1, hx.2.2,
+    assigned_arc_matrix sel y₀ C T₀ M a v logs hm ht Hc.choose Ha.choose he hx.1 Ha.choose_spec.2.2⟩
 
 end
 end SectionConjecture.LogBound.MarkedLimits
